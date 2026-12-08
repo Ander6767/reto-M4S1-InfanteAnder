@@ -1,0 +1,126 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calculadora M4S1</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #eef2f7;
+            margin: 0;
+            padding: 30px 15px;
+            color: #243247;
+        }
+
+        .contenedor {
+            max-width: 420px;
+            margin: 50px auto;
+            padding: 30px;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 4px 15px #0002;
+        }
+
+        h1 {
+            text-align: center;
+            color: #2563eb;
+        }
+
+        label {
+            display: block;
+            margin-top: 15px;
+        }
+
+        input, select, button {
+            width: 100%;
+            padding: 12px;
+            margin-top: 7px;
+            border: 1px solid #ccc;
+            border-radius: 7px;
+            font-size: 16px;
+        }
+
+        button {
+            background: #2563eb;
+            color: white;
+            border: none;
+            cursor: pointer;
+            margin-top: 20px;
+        }
+
+        button:hover {
+            background: #173b70;
+        }
+
+        #resultado {
+            text-align: center;
+            font-weight: bold;
+            margin-top: 20px;
+        }
+    </style>
+</head>
+
+<body>
+
+    <main class="contenedor">
+        <h1>Mi Calculadora</h1>
+        <p>Realiza operaciones matemáticas de manera sencilla.</p>
+
+        <label for="numero1">Primer número:</label>
+        <input type="number" id="numero1" step="any">
+
+        <label for="numero2">Segundo número:</label>
+        <input type="number" id="numero2" step="any">
+
+        <label for="operacion">Selecciona una operación:</label>
+        <select id="operacion">
+            <option value="sumar">Suma (+)</option>
+            <option value="restar">Resta (-)</option>
+            <option value="multiplicar">Multiplicación (×)</option>
+            <option value="dividir">División (÷)</option>
+        </select>
+
+        <button onclick="calcular()">Calcular</button>
+
+        <p id="resultado">El resultado aparecerá aquí.</p>
+    </main>
+
+    <script>
+        async function calcular() {
+            const a = document.getElementById('numero1').value;
+            const b = document.getElementById('numero2').value;
+            const operacion = document.getElementById('operacion').value;
+            const resultado = document.getElementById('resultado');
+
+            if (a === '' || b === '') {
+                resultado.textContent = 'Ingresa los dos números.';
+                return;
+            }
+
+            try {
+                const respuesta = await fetch(
+                    `/api/calcular?a=${encodeURIComponent(a)}&b=${encodeURIComponent(b)}&operacion=${operacion}`
+                );
+
+                const datos = await respuesta.json();
+
+                if (!respuesta.ok) {
+                    throw new Error(datos.error);
+                }
+
+                resultado.textContent = `Resultado: ${datos.resultado}`;
+            } catch (error) {
+                resultado.textContent = error.message;
+            }
+        }
+    </script>
+
+</body>
+</html>
